@@ -11,16 +11,24 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PLAN = HERE / 'analysis_plan.json'
-ENGINE_FILES = {
-    'engine/bootstrap.py': '5c64534415d6be519d10a50d10fc494e50543634016db39b4c733aa7c69ca72b',
-    'engine/scalar_runner.py': '533a294455703aba5f1fa01d182431bc30d45814bc545375265cee2dfa824157',
-    'engine/runtime/imaging_core.py': '54d23b5a5c5898efcee8be15f8f43c27d316d62da71a7fc2d95e2dbbd12ae6ed',
+ENGINE_LF_SHA256 = {
+    'engine/bootstrap.py': '81a0c362c895bdc54ad0d05ad3459a4a91004cbebdbbfddab2389ee54b6536c8',
+    'engine/scalar_runner.py': '41d5aa404b7d1695cf0f66092e5dca2848a806f7d3932989a70518c47c101b0c',
+    'engine/runtime/imaging_core.py': '158b0f9fa98c744aa26c453c198e5014ea0d0726d155561a0fad26165ccd78f5',
     'engine/runtime/matching_metrics.py': 'f24073b43c17cfc86996c7650a776d0865e2a310e09debb9b782e472e8d1b798',
 }
 
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def engine_source(root, name):
+    # Git can change line endings on checkout. Freeze the actual bytes after validation.
+    data = (root / name).read_bytes()
+    if digest(data.replace(b'\r\n', b'\n')) != ENGINE_LF_SHA256[name]:
+        raise ValueError(f'Unexpected registered scalar engine: {name}')
+    return data
 
 
 def encode(obj):
@@ -70,10 +78,10 @@ def prepare(args):
             name, size, crc = entries[i][key]
             row.update({side+'_relpath':name,side+'_bytes':size,side+'_crc32':crc})
         manifest.extend((json.dumps(row, sort_keys=True, separators=(',',':'))+'\n').encode())
-    for name, sha in ENGINE_FILES.items():
-        data = (original / name).read_bytes()
-        if digest(data) != sha:
-            raise ValueError(f'Unexpected registered scalar engine: {name}')
+    engine_hashes = {}
+    for name in ENGINE_LF_SHA256:
+        data = engine_source(original, name)
+        engine_hashes[name] = digest(data)
         freeze_file(stage / name, data)
     old = json.loads((original/'protocol_contract.json').read_text(encoding='utf-8-sig'))
     keys = ['image_geometry','search_extra','candidate_step','scalar_controls','manifest_fields','observation_primary_key','observations_columns']
@@ -86,15 +94,18 @@ def prepare(args):
     freeze_file(stage / 'analysis_plan.json', PLAN.read_bytes())
     freeze_file(stage / 'frozen_inputs.json', encode(dict(pairs=len(ids), historical=12, new=1684, expected_records=len(ids)*96,
                 manifest_sha256=digest(manifest), contract_sha256=digest(encode(contract)), analysis_plan_sha256=digest(PLAN.read_bytes()),
-                engine_sources=ENGINE_FILES)))
+                engine_sources=engine_hashes)))
     print('FROZEN: 1696 pairs, 162816 records; plan, source and input-manifest hashes written.')
 
 
 def run(args):
     stage = args.stage.resolve()
     frozen = json.loads((stage/'frozen_inputs.json').read_text())
+    for name in ENGINE_LF_SHA256:
+        if digest(engine_source(stage, name)) != frozen['engine_sources'][name]:
+            raise ValueError('Changed since freeze: '+name)
     for name,h in {'pairs.jsonl':frozen['manifest_sha256'],'protocol_contract.json':frozen['contract_sha256'],
-                   'analysis_plan.json':frozen['analysis_plan_sha256'],**ENGINE_FILES}.items():
+                   'analysis_plan.json':frozen['analysis_plan_sha256']}.items():
         if digest((stage/name).read_bytes()) != h:
             raise ValueError('Changed since freeze: '+name)
     records = [json.loads(x) for x in (stage/'pairs.jsonl').read_text().splitlines()]

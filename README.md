@@ -1,8 +1,9 @@
 # Running the template-matching experiments
 
 Run the PowerShell commands from the directory containing `run_3mos.py`.
-Use 64-bit Python 3.10 on Windows. Keep the original line endings because
-some scripts verify the numerical source files by checksum.
+Use 64-bit Python 3.10 on Windows. Start with a fresh download or clone.
+Once an experiment starts, keep the source files and their line endings
+unchanged when resuming the run.
 
 ## 1. Set up Python
 

@@ -34,8 +34,8 @@ SIZES = (48, 128)
 OFFSETS = ((0, 0), (5, 0), (0, 5), (10, 10), (-20, 15), (40, -30))
 STAGES = ('feature_s', 'matching_joint_mi_ccre_s', 'peak_decode_joint_s', 'end_to_end_s')
 PREFIX = '20261119|'
-FROZEN_ENGINE_SHA256 = {
-    'imaging_core.py': '54d23b5a5c5898efcee8be15f8f43c27d316d62da71a7fc2d95e2dbbd12ae6ed',
+FROZEN_ENGINE_LF_SHA256 = {
+    'imaging_core.py': '158b0f9fa98c744aa26c453c198e5014ea0d0726d155561a0fad26165ccd78f5',
     'matching_metrics.py': 'f24073b43c17cfc86996c7650a776d0865e2a310e09debb9b782e472e8d1b798',
 }
 
@@ -149,7 +149,9 @@ def load_numeric(out):
     except ImportError:
         pass
     for name, module in (('imaging_core.py', imaging), ('matching_metrics.py', metrics)):
-        if sha(module.__file__) != FROZEN_ENGINE_SHA256[name]:
+        # Accept Git's LF/CRLF conversion; runtime provenance still records raw hashes.
+        source = Path(module.__file__).read_bytes().replace(b'\r\n', b'\n')
+        if hashlib.sha256(source).hexdigest() != FROZEN_ENGINE_LF_SHA256[name]:
             raise ValueError(f'Archived engine source changed: {name}')
     context = dict(np=np, imaging=imaging, metrics=metrics, time=time)
     names = ('geometry', 'feature_pair', 'joint_maps', 'decode_joint_peaks', 'trial')
