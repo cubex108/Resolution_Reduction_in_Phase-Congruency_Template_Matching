@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "date": "2026-10-30",
+  "question": "How do recent author learned matchers localise the same public reference queries under fixed local support and translation constraints?",
+  "cohort": "Reuse the frozen OS-Eval 101 pairs / 329 planned point IDs, including 257 reference-eligible points in 100 pairs; no new pair selection.",
+  "methods": [
+    "xfeat_star",
+    "minima_loftr"
+  ],
+  "method_selection": "Author implementations with released weights, one lightweight general-purpose 2024 matcher and one multimodal 2025 matcher; no training, fine-tuning, model selection or GT-based threshold changes.",
+  "inputs": "Exactly reuse full-image [0,1] min-max normalisation and GT-free 512x512 work crop coordinates from the preceding frozen protocol. Torch float32 [1,1,512,512] on CPU.",
+  "support": "Author models first produce matches on the same full 512x512 work crops. For each T=48 or 128, retain source coordinates inside the centred T template and target coordinates inside the centred T+320 search area. Full-crop learned context and pairwise attention are part of the representations; this is an adapted local-translation task, not a replication of the authors full-registration benchmark.",
+  "translation_adapter": {
+    "grid": "dx,dy = -160,-158,...,160 in work-image coordinates, exactly the previous candidate shifts",
+    "score": "Count retained correspondences whose target-source displacement is within 3 pixels Euclidean distance of each grid displacement",
+    "minimum_consensus": 3,
+    "ties": "Highest count, then smallest sum squared inlier residual, then first row-major candidate",
+    "query": "Preserve fractional source point offset within the source work crop; add selected displacement and target work origin",
+    "failure": "Fewer than 3 inlier correspondences is an invalid prediction. No replacement is counted as learned success. Retain every planned record."
+  },
+  "target_reference_usage": "Held out from model, crop centres, support masks, vote selection, thresholds and timing selection. Used only for scoring and inherited cohort eligibility.",
+  "endpoints": "Processed <3px success with all reference-eligible points in denominator; pair-balanced conditional valid-prediction RMSE and coverage; native SAR mean error/success via the same RPC/DSM chain. Separately report centre-fallback RMSE for complete eligible support, never as a learned prediction.",
+  "aggregation": "Within-pair point means, then equal weight to eligible image pairs. Nine spatial patches share one geographic region; descriptive comparisons, no independence-based inferential claim.",
+  "accuracy_run": "Single CPU process per model, four intra-op Torch threads (one inter-op thread); accuracy execution diagnostics are not controlled runtime evidence. Formal timing uses one thread for all methods.",
+  "timing": {
+    "selection": "First 24 reference-eligible image pairs in frozen cohort order, first eligible point per pair; T=128",
+    "warmups": 3,
+    "measured_repetitions": 3,
+    "threads": 1,
+    "device": "cpu",
+    "inputs": "Preloaded [0,1] 512x512 work arrays; crop extraction, file I/O, GT scoring, RPC/DSM projection, model load and JIT compile excluded",
+    "learned_bundle": "Both author feature/matching stages, tensor conversion and translation vote for T128",
+    "scalar_bundle": "Both full-work feature maps, joint MI+CCRE 161x161 maps and both maxima; same T128 geometry, fixed32bins",
+    "interpretation": "Report measured bundle scope explicitly. No runtime ratio to previous benchmark environments or to non-equivalent single-similarity implementations."
+  },
+  "checks_before_real_matching": "Independent exhaustive 25921-candidate vote check, boundary shifts, insufficient consensus, exact inherited crops, fractional point transfer, held-out truth perturbation, artificial translated-texture author smoke control."
+}

@@ -1,0 +1,36 @@
+{
+  "xfeat_star": {
+    "paper": "XFeat: Accelerated Features for Lightweight Image Matching",
+    "year": 2024,
+    "venue": "CVPR",
+    "pages": "2682-2691",
+    "doi": "10.1109/CVPR52733.2024.00259",
+    "repository": "https://github.com/verlab/accelerated_features",
+    "commit": "e92685f57f8318b18725c5c8c0bd28c7fe188d9a",
+    "entry": "modules.xfeat.XFeat.match_xfeat_star",
+    "weights": "official/xfeat/weights/xfeat.pt",
+    "parameters": "top_k=4096, dual scales 0.6/1.3, fine confidence >0.25, default author matching",
+    "paper_url": "https://openaccess.thecvf.com/content/CVPR2024/html/Potje_XFeat_Accelerated_Features_for_Lightweight_Image_Matching_CVPR_2024_paper.html",
+    "license": "Apache-2.0",
+    "weight_sha256": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b",
+    "weight_bytes": 6247949
+  },
+  "minima_loftr": {
+    "paper": "MINIMA: Modality Invariant Image Matching",
+    "year": 2025,
+    "venue": "CVPR",
+    "pages": "23059-23068",
+    "repository": "https://github.com/LSXI7/MINIMA",
+    "commit": "796e7721174f9f829b79b3702bf8c2ae9a3d447a",
+    "model_repository": "https://github.com/LSXI7/LoFTR_minima",
+    "model_commit": "9ba08711f7f09f0556982b1b2bcb75724892ab59",
+    "entry": "third_party.LoFTR_minima.src.loftr.LoFTR",
+    "weights": "weights/minima_loftr.ckpt",
+    "parameters": "Author MINIMA loader: temp_bug_fix=True, match_coarse.thr=0.2, strict checkpoint load, full fine refinement",
+    "external_input_wrapper": "CPU float32 [1,1,512,512], no author demo 640-upscale or CUDA timer; no changes to author model sources",
+    "paper_url": "https://openaccess.thecvf.com/content/CVPR2025/html/Ren_MINIMA_Modality_Invariant_Image_Matching_CVPR_2025_paper.html",
+    "license": "Author code Apache-2.0; author-public weights, no separate weight license asset found",
+    "weight_sha256": "810d19773ff898ba04a68c99a3eff9c112210bf884214bd76aec885e83b0e257",
+    "weight_bytes": 46350788
+  }
+}

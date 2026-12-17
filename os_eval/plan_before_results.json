@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "created_date": "2026-10-30",
+  "dataset": "OS-Eval Relative-dataset",
+  "repository_commit": "4df7d5a780d4c2d5b913ac7b7efa83ef44c43850",
+  "processed_variant": "author DSM orthorectification",
+  "pairing_rule": "Sort 11 optical and 13 SAR product IDs lexicographically. For each SAR index i, pair with optical i modulo 11. Include every common numbered spatial patch; retain every GT point ID including missing records.",
+  "scope": "Local point-centred template matching on 1m processed images; no full registration system claim.",
+  "source_point_usage": "Optical GT selects the query point; target GT never sets the search prior, crops, features or maximum selection.",
+  "search_prior": "Optical GT RPC/DSM world location transferred through target GeoTransform, then move target work-centre by minus (dy,dx)=(10,10).",
+  "work_size": 512,
+  "template_sizes": [
+    48,
+    128
+  ],
+  "search_size": "T+320",
+  "grid_step": 2,
+  "bins": 32,
+  "offset_yx": [
+    10,
+    10
+  ],
+  "methods": [
+    "raw",
+    "full_pc",
+    "down_pc",
+    "mfpc"
+  ],
+  "measures": [
+    "MI",
+    "CCRE"
+  ],
+  "primary_endpoint": "Euclidean point localisation error in target DSM-processed image pixels (1m sampling). Success is valid and error<3 processed pixels.",
+  "secondary_endpoint": "Predict original SAR coordinates using the author RPC/DSM geometry chain, and compare with the untouched original SAR GT. Report native SAR Euclidean error separately, including native<3px success.",
+  "reference_convention": "Use original GT numeric coordinates with GDAL RPC input/output directly, as in author C++ code. Processed array pixel-centre coordinates use inverse GeoTransform minus .5. No undocumented ±1 applied to GT.",
+  "aggregation": "Mean point success and point squared error within each image pair, then equally weight pairs. Report point/pair support, missing/geometry/crop/flat-map failures and per-spatial-patch descriptors; no inferential claim about independent regions.",
+  "selection_freeze": "Created before feature extraction or matching outcomes. All source products represented, repeated geographical patches are not independent locations.",
+  "timing": "Diagnostic only: do not merge with the formal serial timing benchmark.",
+  "search_radius": 160,
+  "protocol_amendment_before_matching": "The first geometry-only preflight found 0/257 usable official reference points inside the original ±56px candidate domain. Nominal prior error was 69.84–170.72 processed pixels. Use one fixed ±160px candidate range and 512px work crops for every pair/method/template; no target GT sets per-query crop/search centres. All 257 reference-eligible points fit these work crops, and all lie in the candidate domains. No feature extraction or real-image matching outcome was observed before this change."
+}

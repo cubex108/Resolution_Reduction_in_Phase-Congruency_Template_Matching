@@ -1,0 +1,107 @@
+{
+  "date": "2026-10-31",
+  "question": "How do additional rotation and scale mismatch change localisation by fixed translation-only adapters on real optical-SAR images?",
+  "design": "Bounded, descriptive geometric stress test; no parameter tuning or geometric model fitting.",
+  "selection": {
+    "eligible_pairs": "Original status-ok pairs, lexicographic pair_id order",
+    "n": 18,
+    "index_rule": "floor((i+0.5)*N/18), i=0..17, N=100",
+    "point_rule": "First reference-eligible point in inherited point order; one per pair",
+    "selection_uses_matching_outcomes": false
+  },
+  "conditions": [
+    {
+      "id": "identity",
+      "angle_deg": 0,
+      "scale": 1
+    },
+    {
+      "id": "rot_m10",
+      "angle_deg": -10,
+      "scale": 1
+    },
+    {
+      "id": "rot_m05",
+      "angle_deg": -5,
+      "scale": 1
+    },
+    {
+      "id": "rot_p05",
+      "angle_deg": 5,
+      "scale": 1
+    },
+    {
+      "id": "rot_p10",
+      "angle_deg": 10,
+      "scale": 1
+    },
+    {
+      "id": "scale_085",
+      "angle_deg": 0,
+      "scale": 0.85
+    },
+    {
+      "id": "scale_095",
+      "angle_deg": 0,
+      "scale": 0.95
+    },
+    {
+      "id": "scale_105",
+      "angle_deg": 0,
+      "scale": 1.05
+    },
+    {
+      "id": "scale_115",
+      "angle_deg": 0,
+      "scale": 1.15
+    }
+  ],
+  "images": {
+    "work_side": 512,
+    "target_affine_centre_xy": [
+      256,
+      256
+    ],
+    "positive_angle": "Visual counter-clockwise, x right and y down",
+    "forward_map": "q = s [[cos(a),sin(a)],[-sin(a),cos(a)]] (p-c) + c",
+    "resampling": "Inverse mapping into full normalised target raster, scipy.ndimage.map_coordinates order=1, prefilter=False; output float32; no per-warp renormalisation; exact crop for identity",
+    "border_rule": "Every output pixel inverse-maps inside real image; no padding or extrapolated samples",
+    "target_GT_use": "Only preflight support audit and post-prediction scoring; absent from crop, warp, feature, match, support and vote inputs"
+  },
+  "methods": {
+    "scalar": [
+      "raw",
+      "full_pc",
+      "down_pc",
+      "mfpc"
+    ],
+    "scalar_metrics": [
+      "MI",
+      "CCRE"
+    ],
+    "learned": [
+      "xfeat_star",
+      "minima_loftr"
+    ],
+    "templates": [
+      48,
+      128
+    ],
+    "search": "Same T+320 square, step 2, +/-160 translation grid; parameters and author weights inherited unchanged",
+    "no_geometric_estimator": true
+  },
+  "outcomes": {
+    "primary_error": "Euclidean distance after inverse-warping prediction into original processed SAR pixel frame; <3 original processed pixels defines success",
+    "secondary": "Warped-frame error; valid coverage; conditional RMSE; centre-fallback RMSE with failed matches replaced by untranslated query centre; lost/gained successes vs identity",
+    "denominator": "All 18 planned points for each condition/configuration, including no-consensus failures",
+    "unit": "One query per pair; transformations repeat the same points, not independent observations",
+    "inference": "Descriptive; no significance tests or broad rotation/scale invariance claims",
+    "runtime": "Concurrent CPU accuracy runs; diagnostic durations are not comparative timing evidence"
+  },
+  "controls": {
+    "identity": "Bit-exact image crop; compare all identity outputs to frozen previous-stage records",
+    "coordinate": "Independent forward/inverse, ramp sampling, direction and fractional-query tests before matching",
+    "records": "All 3240 planned records retained; complete scalar score maps and learned correspondences saved",
+    "geometry_preflight": "Abort if any selected query or output sampling violates support; do not select by method success"
+  }
+}

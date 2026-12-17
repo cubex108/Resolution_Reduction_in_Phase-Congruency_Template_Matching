@@ -1,0 +1,17 @@
+{
+  "version": 1, "date_local": "2026-11-19", "scope": "Supplementary evaluation; follows earlier 3MOS and pilot observations and is not an untouched prospective study.",
+  "osdataset": {
+    "provider": "xym2009/OSdataset", "archive_directory": "OSdataset/256/test/", "expected_pairs": 1696,
+    "selection": "Every matched optical/SAR ID in the released 256px test directory. No replacement, post-outcome exclusions, or model tuning.",
+    "pilot_ids": ["1","10","100","1000","1001","1002","1003","1004","1005","1006","1007","1008"],
+    "geometry": "256x256 released pixels, optical template offset within image; SAR search fixed; 57x57 legal positions at step 2; nominal target origin (56+dy,56+dx).",
+    "template_sizes": [48,128], "offsets": [[0,0],[5,0],[0,5],[10,10],[-20,15],[40,-30]],
+    "systems": ["raw","full_pc","down_pc","mfpc"], "measures": ["MI","CCRE"], "bins": 32,
+    "primary": "Valid Euclidean localisation error strictly below 3 px, divided by every scheduled query. Unusable predictions count as failures.",
+    "cohorts": ["all 1696; includes historical pilot", "1684 excluding all 12 previously evaluated pairs"],
+    "paired_contrasts": [["mfpc","down_pc"],["mfpc","full_pc"],["down_pc","full_pc"]],
+    "unit": "Aggregate the six offsets within each image pair first. Percentage-point differences; pointwise 95% percentile sensitivity intervals over 2000 pair bootstrap samples, seed 20261119. Nominal alignment and unknown scene identities, not independent-scene inference.",
+    "primary_external_comparison": "Publish both sizes and both objectives; highlight 128px MI, comparing OSdataset with existing 3MOS GF3 test and overall test. No pooling across datasets. Report reversals regardless of direction."
+  },
+  "thresholds": {"cutoffs_pixels_strict": [3,5,10], "three_is_primary": true, "keep_invalid_denominator": true, "scope": "All four representations, both template sizes and scores on the full 3MOS test, 3MOS GF3 test, and OSdataset cohorts. Reuse predictions; no refitting."}
+}

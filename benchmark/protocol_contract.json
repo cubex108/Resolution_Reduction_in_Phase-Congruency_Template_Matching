@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "created": "2026-11-09",
+  "scope": "All pairs represented in the official 3MOS archive and split lists, no content-based sampling",
+  "manifest": "metadata/pairs.jsonl",
+  "data_root": "data",
+  "manifest_fields": [
+    "pair_id",
+    "sensor",
+    "scene",
+    "official_split",
+    "optical_relpath",
+    "sar_relpath",
+    "optical_crc32",
+    "sar_crc32",
+    "optical_bytes",
+    "sar_bytes"
+  ],
+  "image_geometry": [
+    256,
+    256
+  ],
+  "offset_convention": "offset_y,offset_x in pixels; optical template center shifted within its released image; nominal matching location relative to search origin = [56+offset_y,56+offset_x]",
+  "template_sizes": [
+    48,
+    128
+  ],
+  "offsets": [
+    [
+      0,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      10,
+      10
+    ],
+    [
+      -20,
+      15
+    ],
+    [
+      40,
+      -30
+    ]
+  ],
+  "search_extra": 112,
+  "candidate_step": 2,
+  "success_rule": "valid and error_px < 3; all undefined/flat/exception cases are unsuccessful in the planned denominator",
+  "scalar_primary": [
+    "raw",
+    "full_pc",
+    "down_pc",
+    "mfpc"
+  ],
+  "scalar_controls": [
+    "mfpc_scale_matched",
+    "no_detail",
+    "gated"
+  ],
+  "scalar_measures": [
+    "MI",
+    "CCRE"
+  ],
+  "histogram_bins": 32,
+  "baseline_systems": [
+    "HOPC_Py",
+    "OfficialHOPC_MEX_ABI",
+    "RIFT",
+    "XFeat",
+    "MINIMA_LoFTR"
+  ],
+  "result_format": "SQLite (one writer; transactions per pair; WAL); separate database per family/run",
+  "observations_columns": [
+    "pair_id",
+    "template_size",
+    "offset_y",
+    "offset_x",
+    "system",
+    "measure",
+    "valid",
+    "success3",
+    "error_px",
+    "estimated_y",
+    "estimated_x",
+    "status",
+    "elapsed_s"
+  ],
+  "observation_primary_key": [
+    "pair_id",
+    "template_size",
+    "offset_y",
+    "offset_x",
+    "system",
+    "measure"
+  ],
+  "pair_runs_required_columns": [
+    "pair_id",
+    "state",
+    "row_count",
+    "elapsed_s",
+    "protocol_sha256"
+  ],
+  "analysis": "Official test split is primary; val and train are reported separately as coverage. No tuning on test. Pair-balanced repeated-offset summaries; overlapping patches are not independent parent scenes. Complete benchmark effects are descriptive; any pair-resampling sensitivity is labeled conditional on patches, not scene-population inference.",
+  "geometry_reference": "Released nominal registration; not independently measured per-pair ground truth",
+  "execution_order": [
+    "test",
+    "val",
+    "train"
+  ],
+  "notes": "Throughput smoke tests are engineering checks only, never manuscript evidence or final sampling cap."
+}
